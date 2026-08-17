@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dine-O Dash — Development Transcripts</title>
+<style>
+  :root {
+    --bg: #16130f;
+    --bg-edge: #221c15;
+    --phone-body: #2a241c;
+    --phone-edge: #3d3527;
+    --screen-bg: #faf7f2;
+    --ink: #2b2620;
+    --ink-soft: #6b6154;
+    --me-bubble: #c15f3c;
+    --me-text: #fff8f2;
+    --claude-bubble: #eee7db;
+    --claude-text: #2b2620;
+    --accent: #c15f3c;
+    --hairline: #ddd3c2;
+    --page-heading: #f2ead9;
+    --page-body: #a89a83;
+    --page-hairline: rgba(168, 154, 131, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 30% 20%, var(--bg-edge) 0%, var(--bg) 60%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--page-body);
+  }
+
+  /* ---------- Page intro ---------- */
+
+  .intro {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 72px 24px 48px;
+    text-align: center;
+  }
+
+  .intro .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 14px;
+  }
+
+  .intro h1 {
+    font-size: clamp(26px, 4.5vw, 34px);
+    line-height: 1.25;
+    color: var(--page-heading);
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+
+  .intro p {
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+    color: var(--page-body);
+  }
+
+  .toc {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .toc a {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid var(--page-hairline);
+    border-radius: 999px;
+    color: var(--page-heading);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .toc a:hover {
+    border-color: var(--accent);
+    background: rgba(193, 95, 60, 0.12);
+  }
+
+  /* ---------- Exchange section ---------- */
+
+  .exchange {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 56px 24px 24px;
+    border-top: 1px solid var(--page-hairline);
+    scroll-margin-top: 28px;
+  }
+
+  .exchange:first-of-type {
+    border-top: none;
+  }
+
+  .exchange-heading {
+    text-align: center;
+    margin: 0 auto 40px;
+    max-width: 480px;
+  }
+
+  .exchange-heading h2 {
+    font-size: clamp(20px, 3.5vw, 24px);
+    color: var(--page-heading);
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+
+  .exchange-heading p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    color: var(--page-body);
+  }
+
+  .phone-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* ---------- Phone mockup (shared across all exchanges) ---------- */
+
+  .phone {
+    width: min(340px, 90vw);
+    height: min(700px, 78vh);
+    min-height: 480px;
+    background: var(--phone-body);
+    border-radius: 46px;
+    padding: 12px;
+    box-shadow:
+      0 40px 80px -20px rgba(0,0,0,0.6),
+      0 0 0 1px var(--phone-edge),
+      inset 0 0 0 2px rgba(255,255,255,0.03);
+    position: relative;
+    transition: box-shadow 0.6s ease;
+  }
+
+  .phone.is-focused {
+    box-shadow:
+      0 40px 80px -20px rgba(0,0,0,0.6),
+      0 0 0 1px var(--phone-edge),
+      0 0 0 4px rgba(193, 95, 60, 0.55),
+      inset 0 0 0 2px rgba(255,255,255,0.03);
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: var(--screen-bg);
+    border-radius: 34px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 26px;
+    background: var(--phone-body);
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 10;
+  }
+
+  .status-bar {
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 22px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .chat-header {
+    flex-shrink: 0;
+    padding: 6px 18px 12px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-header .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .chat-header .title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .chat-header .subtitle {
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .messages::-webkit-scrollbar { width: 3px; }
+  .messages::-webkit-scrollbar-thumb { background: var(--hairline); border-radius: 3px; }
+
+  .row {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .row.me { align-items: flex-end; }
+  .row.claude { align-items: flex-start; }
+
+  .sender {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 4px 4px;
+  }
+
+  .bubble {
+    max-width: 84%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .row.me .bubble {
+    background: var(--me-bubble);
+    color: var(--me-text);
+    border-bottom-right-radius: 5px;
+  }
+
+  .row.claude .bubble {
+    background: var(--claude-bubble);
+    color: var(--claude-text);
+    border-bottom-left-radius: 5px;
+  }
+
+  .bubble p { margin: 0 0 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  .bubble .label {
+    font-weight: 700;
+  }
+
+  .home-indicator {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+    background: var(--screen-bg);
+  }
+
+  .home-indicator .bar {
+    width: 120px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ink);
+    opacity: 0.6;
+  }
+
+  footer {
+    text-align: center;
+    padding: 48px 24px 64px;
+    font-size: 12px;
+    color: var(--page-body);
+    opacity: 0.7;
+  }
+
+  @media (max-width: 420px) {
+    .intro { padding: 56px 18px 36px; }
+    .exchange { padding: 44px 16px 16px; }
+    .bubble { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <p class="eyebrow">Dine-O Dash — Devlog</p>
+  <h1>Real conversations from building the game</h1>
+  <p>These are unedited exchanges pulled straight from development — design debates, brainstorms, and the occasional bug fix, talked through in real time. Each one linked from the article gets its own screen below.</p>
+  <ul class="toc" id="toc"></ul>
+</div>
+
+<main id="exchanges"></main>
+
+<footer>Dine-O Dash devlog · transcripts reproduced as written, lightly cleaned for spelling only</footer>
+
+<script>
+  // ---------------------------------------------------------------
+  // EXCHANGE DATA
+  // Add a new exchange by appending an object to this array. Each
+  // "p" entry becomes one <p> in a bubble; inline HTML like <strong>
+  // or <span class="label"> is allowed since this is authored, not
+  // user input. id is the URL fragment (e.g. #rush-curveball).
+  // ---------------------------------------------------------------
+  const EXCHANGES = [
+    {
+      id: "rush-curveball",
+      heading: "The Rush Curveball",
+      context: "A mid-build conversation about adding a random “Rush” moment to Dine-O Dash — weighing whether it should be earned, purely random, or both.",
+      chatTitle: "Dine-O Dash session",
+      chatSubtitle: "Rush design — live",
+      time: "9:41",
+      messages: [
+        { sender: "me", paragraphs: [
+          "I do have another idea for a “curveball” — a random “RUSH” moment that occasionally (maybe once per level, if that?) sparks out of nowhere, like how you get hit with rushes in real restaurants.",
+          "Thoughts before building? I want to think it through more."
+        ]},
+        { sender: "claude", paragraphs: [
+          "<span class=\"label\">A few reactions, roughly in priority order:</span>",
+          "<strong>Telegraph it, even briefly.</strong> A completely blind ambush risks feeling like a cheap gotcha rather than “oh no, a rush” — especially given this session's difficulty work has been about making pressure feel earned, not arbitrary.",
+          "<strong>Reuse the wave system's plumbing</strong> rather than building parallel machinery. A RUSH is naturally “the same lever, pulled harder, once, unpredictably.”",
+          "<strong>Pin down “random” precisely</strong> before building it — guaranteed at most once per shift, inside a safe middle window.",
+          "Open question for you: pure hazard, or does surviving it pay off?"
+        ]},
+        { sender: "me", paragraphs: [
+          "maybe it's based on how many tables you're hitting within the first ~15% window of countdown. every time I serve a table within the first ___ seconds, it feeds a counter that triggers a rush once you reach a threshold"
+        ]},
+        { sender: "claude", paragraphs: [
+          "That's a stronger hook than a pure time-based meter — it ties the rush to something the player actually causes, rather than a weather-event framing.",
+          "One nice emergent property: if the window scales with the table's own patience, the counter becomes nearly impossible to feed late-shift, which reinforces the fix we already shipped."
+        ]},
+        { sender: "me", paragraphs: [
+          "that said, I think now that there's a real mechanism in place, there's room for an occasional “just because” rush too. that's also real life. the baseball team in a random town on a tournament where this just happens to be the closest restaurant — that's random"
+        ]},
+        { sender: "claude", paragraphs: [
+          "That resolves the tension better than I expected. You don't have to choose between “earned consequence” and “pure surprise” — a fast player mostly gets the earned version, a newer player still occasionally gets the wildcard.",
+          "Otherwise the whole feature would be invisible to anyone who isn't already playing well."
+        ]}
+      ]
+    }
+
+    // Additional exchanges (e.g. "atmosphere-brainstorm") go here once
+    // the raw transcript text is provided — same shape as above.
+  ];
+
+  function el(tag, className, html) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (html !== undefined) node.innerHTML = html;
+    return node;
+  }
+
+  function renderPhone(exchange) {
+    const phone = el("div", "phone");
+    phone.id = "phone-" + exchange.id;
+
+    const screen = el("div", "screen");
+
+    screen.appendChild(el("div", "notch"));
+
+    const statusBar = el("div", "status-bar");
+    statusBar.appendChild(el("span", null, exchange.time || "9:41"));
+    statusBar.appendChild(el("span", null, "Claude Code"));
+    screen.appendChild(statusBar);
+
+    const chatHeader = el("div", "chat-header");
+    chatHeader.appendChild(el("div", "avatar", "C"));
+    const headerText = el("div");
+    headerText.appendChild(el("div", "title", exchange.chatTitle));
+    headerText.appendChild(el("div", "subtitle", exchange.chatSubtitle));
+    chatHeader.appendChild(headerText);
+    screen.appendChild(chatHeader);
+
+    const messages = el("div", "messages");
+    exchange.messages.forEach(msg => {
+      const row = el("div", "row " + msg.sender);
+      row.appendChild(el("div", "sender", msg.sender === "me" ? "Me" : "Claude"));
+      const bubble = el("div", "bubble");
+      msg.paragraphs.forEach(text => {
+        bubble.appendChild(el("p", null, text));
+      });
+      row.appendChild(bubble);
+      messages.appendChild(row);
+    });
+    screen.appendChild(messages);
+
+    screen.appendChild(el("div", "home-indicator", '<div class="bar"></div>'));
+
+    phone.appendChild(screen);
+    return phone;
+  }
+
+  function renderExchange(exchange) {
+    const section = el("section", "exchange");
+    section.id = exchange.id;
+
+    const heading = el("div", "exchange-heading");
+    heading.appendChild(el("h2", null, exchange.heading));
+    heading.appendChild(el("p", null, exchange.context));
+    section.appendChild(heading);
+
+    const wrap = el("div", "phone-wrap");
+    wrap.appendChild(renderPhone(exchange));
+    section.appendChild(wrap);
+
+    return section;
+  }
+
+  function renderToc() {
+    const toc = document.getElementById("toc");
+    EXCHANGES.forEach(exchange => {
+      const li = el("li");
+      const a = el("a", null, exchange.heading);
+      a.href = "#" + exchange.id;
+      li.appendChild(a);
+      toc.appendChild(li);
+    });
+  }
+
+  function renderAll() {
+    const main = document.getElementById("exchanges");
+    EXCHANGES.forEach(exchange => {
+      main.appendChild(renderExchange(exchange));
+    });
+  }
+
+  function focusHash() {
+    const hash = window.location.hash.replace("#", "");
+    if (!hash) return;
+    const target = document.getElementById(hash);
+    if (!target) return;
+
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    const phone = document.getElementById("phone-" + hash);
+    if (phone) {
+      phone.classList.add("is-focused");
+      setTimeout(() => phone.classList.remove("is-focused"), 2400);
+    }
+  }
+
+  renderToc();
+  renderAll();
+
+  // Scroll to the anchored exchange on load (after render + layout settle).
+  window.addEventListener("load", () => {
+    setTimeout(focusHash, 60);
+  });
+  window.addEventListener("hashchange", focusHash);
+</script>
+
+</body>
+</html>
