@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dine-O Dash — Development Transcripts</title>
+<title>Dine-O Dash — The Rush Curveball</title>
 <style>
   :root {
     --bg: #16130f;
@@ -41,9 +41,9 @@
   /* ---------- Page intro ---------- */
 
   .intro {
-    max-width: 640px;
+    max-width: 460px;
     margin: 0 auto;
-    padding: 72px 24px 48px;
+    padding: 64px 24px 40px;
     text-align: center;
   }
 
@@ -53,15 +53,7 @@
     text-transform: uppercase;
     font-weight: 600;
     color: var(--accent);
-    margin: 0 0 14px;
-  }
-
-  .intro h1 {
-    font-size: clamp(26px, 4.5vw, 34px);
-    line-height: 1.25;
-    color: var(--page-heading);
-    margin: 0 0 16px;
-    font-weight: 700;
+    margin: 0 0 12px;
   }
 
   .intro p {
@@ -71,65 +63,13 @@
     color: var(--page-body);
   }
 
-  .toc {
-    list-style: none;
-    margin: 32px 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-  }
-
-  .toc a {
-    display: inline-block;
-    padding: 8px 16px;
-    border: 1px solid var(--page-hairline);
-    border-radius: 999px;
-    color: var(--page-heading);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    transition: border-color 0.2s ease, background 0.2s ease;
-  }
-
-  .toc a:hover {
-    border-color: var(--accent);
-    background: rgba(193, 95, 60, 0.12);
-  }
-
   /* ---------- Exchange section ---------- */
 
   .exchange {
     max-width: 640px;
     margin: 0 auto;
-    padding: 56px 24px 24px;
-    border-top: 1px solid var(--page-hairline);
+    padding: 0 24px 56px;
     scroll-margin-top: 28px;
-  }
-
-  .exchange:first-of-type {
-    border-top: none;
-  }
-
-  .exchange-heading {
-    text-align: center;
-    margin: 0 auto 40px;
-    max-width: 480px;
-  }
-
-  .exchange-heading h2 {
-    font-size: clamp(20px, 3.5vw, 24px);
-    color: var(--page-heading);
-    margin: 0 0 10px;
-    font-weight: 700;
-  }
-
-  .exchange-heading p {
-    font-size: 14px;
-    line-height: 1.6;
-    margin: 0;
-    color: var(--page-body);
   }
 
   .phone-wrap {
@@ -305,17 +245,9 @@
     opacity: 0.6;
   }
 
-  footer {
-    text-align: center;
-    padding: 48px 24px 64px;
-    font-size: 12px;
-    color: var(--page-body);
-    opacity: 0.7;
-  }
-
   @media (max-width: 420px) {
-    .intro { padding: 56px 18px 36px; }
-    .exchange { padding: 44px 16px 16px; }
+    .intro { padding: 48px 18px 32px; }
+    .exchange { padding: 0 16px 40px; }
     .bubble { font-size: 13.5px; }
   }
 </style>
@@ -323,29 +255,22 @@
 <body>
 
 <div class="intro">
-  <p class="eyebrow">Dine-O Dash — Devlog</p>
-  <h1>Real conversations from building the game</h1>
-  <p>These are unedited exchanges pulled straight from development — design debates, brainstorms, and the occasional bug fix, talked through in real time. Each one linked from the article gets its own screen below.</p>
-  <ul class="toc" id="toc"></ul>
+  <p class="eyebrow">Dine-O Dash</p>
+  <p>The full back-and-forth behind the Rush curveball — referenced in the article, continued here.</p>
 </div>
 
 <main id="exchanges"></main>
 
-<footer>Dine-O Dash devlog · transcripts reproduced as written, lightly cleaned for spelling only</footer>
-
 <script>
   // ---------------------------------------------------------------
   // EXCHANGE DATA
-  // Add a new exchange by appending an object to this array. Each
-  // "p" entry becomes one <p> in a bubble; inline HTML like <strong>
+  // "p" entries become <p> tags in a bubble; inline HTML like <strong>
   // or <span class="label"> is allowed since this is authored, not
   // user input. id is the URL fragment (e.g. #rush-curveball).
   // ---------------------------------------------------------------
   const EXCHANGES = [
     {
       id: "rush-curveball",
-      heading: "The Rush Curveball",
-      context: "A mid-build conversation about adding a random “Rush” moment to Dine-O Dash — weighing whether it should be earned, purely random, or both.",
       chatTitle: "Dine-O Dash session",
       chatSubtitle: "Rush design — live",
       time: "9:41",
@@ -377,9 +302,6 @@
         ]}
       ]
     }
-
-    // Additional exchanges (e.g. "atmosphere-brainstorm") go here once
-    // the raw transcript text is provided — same shape as above.
   ];
 
   function el(tag, className, html) {
@@ -433,27 +355,11 @@
     const section = el("section", "exchange");
     section.id = exchange.id;
 
-    const heading = el("div", "exchange-heading");
-    heading.appendChild(el("h2", null, exchange.heading));
-    heading.appendChild(el("p", null, exchange.context));
-    section.appendChild(heading);
-
     const wrap = el("div", "phone-wrap");
     wrap.appendChild(renderPhone(exchange));
     section.appendChild(wrap);
 
     return section;
-  }
-
-  function renderToc() {
-    const toc = document.getElementById("toc");
-    EXCHANGES.forEach(exchange => {
-      const li = el("li");
-      const a = el("a", null, exchange.heading);
-      a.href = "#" + exchange.id;
-      li.appendChild(a);
-      toc.appendChild(li);
-    });
   }
 
   function renderAll() {
@@ -478,7 +384,6 @@
     }
   }
 
-  renderToc();
   renderAll();
 
   // Scroll to the anchored exchange on load (after render + layout settle).
